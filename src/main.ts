@@ -3,6 +3,8 @@ import { CHAMPS, TEAM_COL, TEAM_NAMES } from './data';
 import { HostT as Host, ClientT as Client } from './net';
 import { Sim, DT } from './sim';
 import { Game, esc, isTouch } from './game';
+import { Showcase } from './r3d';
+let show3d: Showcase | null = null;
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 const BOTN = ['Ceniza', 'Rocío', 'Trueno', 'Brisa', 'Pampa', 'Ombú', 'Yaguar', 'Carancho', 'Ñandú', 'Quebracho'];
 let slots: any[] = Array(10).fill(null); let mySlot = -1; let isHost = false; let host: any = null; let client: any = null;
@@ -13,6 +15,7 @@ nameIn.onchange = () => localStorage.setItem('mnav-name', nameIn.value.slice(0, 
 const myName = () => (nameIn.value || 'Jugador').slice(0, 14);
 const params = new URLSearchParams(location.search); const salaParam = params.get('sala');
 if (salaParam) ($('#code') as HTMLInputElement).value = salaParam.toUpperCase();
+const qSel = document.querySelector('#quality') as HTMLSelectElement; qSel.value = localStorage.getItem('mnav-q') || (isTouch ? 'bajo' : 'medio'); qSel.onchange = () => localStorage.setItem('mnav-q', qSel.value);
 const status = (s: string) => { $('#status').textContent = s; };
 function show(id: string) { for (const x of ['#menu', '#lobby', '#hud']) $(x).style.display = 'none'; $(id).style.display = id === '#hud' ? 'block' : 'flex'; }
 // ----- lobby -----
@@ -25,6 +28,7 @@ function renderLobby() {
       d.onclick = () => { if (!s) action({ k: 'move', slot: i }); }; col.appendChild(d); }
     el.appendChild(col);
   }
+  const my = slots[mySlot]; if (my) { if (!show3d) show3d = new Showcase($('#preview') as HTMLCanvasElement); if ((show3d as any).cur !== my.champ + '-' + mySlot) { (show3d as any).cur = my.champ + '-' + mySlot; show3d.set(CHAMPS[my.champ].id, TEAM_COL[mySlot < 5 ? 0 : 1]); $('#prevname').innerHTML = `<b>${CHAMPS[my.champ].name}</b> · ${CHAMPS[my.champ].role}<br><small>${CHAMPS[my.champ].ab.map((a: any, i: number) => 'QWER'[i] + ': ' + a.n).join(' · ')}</small>`; } }
   const cp = $('#champs'); cp.innerHTML = '';
   CHAMPS.forEach((c, i) => { const b = document.createElement('button'); b.className = 'champ' + (slots[mySlot]?.champ === i ? ' sel' : ''); b.innerHTML = `<span class="pf" style="background:${c.col}">${c.name[0]}</span><b>${c.name}</b><small>${c.role}</small><em>${c.desc}</em>`; b.onclick = () => action({ k: 'pick', champ: i }); cp.appendChild(b); });
   $('#startbtn').style.display = isHost ? 'inline-block' : 'none'; $('#botsopt').style.display = isHost ? 'flex' : 'none';
@@ -103,5 +107,7 @@ function begin(me: number, team: number) {
   if (isTouch && innerHeight > innerWidth) { $('#rotate').style.display = 'block'; setTimeout(() => $('#rotate').style.display = 'none', 5000); }
 }
 (window as any).__dbg = () => ({ isHost, started, slots, mySlot, ents: game ? game.ents.size : 0, me: game?.myEnt() });
-show('#menu');
+const vit = params.get('vitrina');
+if (vit) { for (const x of ['#menu', '#lobby', '#hud']) $(x).style.display = 'none'; const cv = document.createElement('canvas'); cv.id = 'vitrina'; document.body.appendChild(cv); const sc = new Showcase(cv); const ci = CHAMPS.findIndex(c => c.id === vit); sc.set(vit, TEAM_COL[+(params.get('equipo') || 0)]); sc.fixed = params.get('anim'); const lb = document.createElement('div'); lb.id = 'vitlbl'; lb.innerHTML = `<b>${CHAMPS[ci].name}</b> — ${CHAMPS[ci].role}<br><small>${CHAMPS[ci].desc}</small>`; document.body.appendChild(lb); (window as any).__sc = sc; }
+else show('#menu');
 if (salaParam) status('Te invitaron a la sala ' + salaParam.toUpperCase() + '. Poné tu nombre y tocá «Unirse».');
