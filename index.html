@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e1622">
+<title>Grieta de los Vientos · MOBA en el navegador</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="menu" class="panel">
+  <div class="card">
+    <h1>⚔️ Grieta de los Vientos</h1>
+    <p class="sub">MOBA 5v5 en el navegador · jugá con amigos online, sin instalar nada</p>
+    <label>Tu nombre <input id="name" maxlength="14"></label>
+    <div class="row"><button id="hostbtn" class="big">Crear sala</button><button id="solobtn" class="big alt">Práctica vs bots</button></div>
+    <div class="row"><input id="code" placeholder="Código de sala" maxlength="6" style="text-transform:uppercase"><button id="joinbtn" class="big">Unirse</button></div>
+    <p id="status"></p>
+    <details><summary>¿Cómo se juega?</summary>
+      <p><b>PC:</b> clic derecho para moverte o atacar · Q W E R habilidades (al cursor) · Ctrl+Q/W/E/R subir habilidad · D Destello · F Curar · B volver a la base · A + clic: atacar moviéndose · S frenar · P tienda · Tab marcador · Y fijar/soltar cámara · Espacio centrar.</p>
+      <p><b>Celular (horizontal):</b> joystick a la izquierda, botón de ataque y habilidades a la derecha (tocá para apuntar solo o arrastrá para apuntar), «+» para subir habilidades.</p>
+      <p>Destruí torres e inhibidores y después el nexo enemigo para ganar.</p>
+    </details>
+  </div>
+</div>
+<div id="lobby" class="panel" style="display:none">
+  <div class="card wide">
+    <h2>Sala <span id="roomcode" class="code"></span></h2>
+    <div class="row"><input id="roomlink" readonly><button id="copybtn">Copiar link</button><button id="sharebtn">Compartir</button></div>
+    <p class="sub">Pasales el link o el código a tus amigos. Tocá un lugar libre para cambiarte de equipo.</p>
+    <div id="slots"></div>
+    <h3>Elegí campeón</h3>
+    <div id="champs"></div>
+    <div class="row"><label id="botsopt" class="chk"><input type="checkbox" id="bots" checked> Completar con bots hasta 5v5</label><button id="startbtn" class="big">Empezar partida</button></div>
+    <p id="waitnote" class="sub">Esperando a que el anfitrión empiece la partida…</p>
+  </div>
+</div>
+<div id="hud" style="display:none">
+  <div id="top"></div>
+  <div id="feed"></div>
+  <canvas id="mm"></canvas>
+  <div id="recall"></div>
+  <div id="bottom">
+    <div id="port"></div>
+    <div id="mid">
+      <div id="skills"></div>
+      <div class="bars"><div class="b hp"><div id="hpb"></div><span id="hpt"></span></div><div class="b mp"><div id="mpb"></div><span id="mpt"></span></div><div class="b xp"><div id="xpb"></div></div></div>
+    </div>
+    <div id="right"><div id="items"></div><div class="row2"><span id="gold"></span><button id="shopbtn">🛒 Tienda</button><button id="recallbtn">🏠 B</button></div><div id="stats"></div></div>
+  </div>
+  <div id="joyzone"></div><div id="joy"><div id="knob"></div></div>
+  <div id="tctl">
+    <div id="t-atk" class="tb">⚔️</div>
+    <div class="tsk sk" data-s="0" style="--a:0"><span class="key">Q</span><span class="ic"></span><div class="cdv"></div><span class="cdt"></span><span class="lvup">+</span><span class="pips"></span></div>
+    <div class="tsk sk" data-s="1"><span class="key">W</span><span class="ic"></span><div class="cdv"></div><span class="cdt"></span><span class="lvup">+</span><span class="pips"></span></div>
+    <div class="tsk sk" data-s="2"><span class="key">E</span><span class="ic"></span><div class="cdv"></div><span class="cdt"></span><span class="lvup">+</span><span class="pips"></span></div>
+    <div class="tsk sk" data-s="3"><span class="key">R</span><span class="ic"></span><div class="cdv"></div><span class="cdt"></span><span class="lvup">+</span><span class="pips"></span></div>
+    <div id="t-d" class="tsm">⚡</div><div id="t-f" class="tsm">💚</div><div id="t-b" class="tsm">🏠</div><div id="t-tab" class="tsm">📊</div>
+  </div>
+  <div id="shop"><div class="shopin"><h2>🛒 Tienda <button id="shopclose">✕</button></h2><p id="shopnote"></p><div id="shoplist"></div></div></div>
+  <div id="score"></div>
+  <div id="tip"></div>
+  <div id="endov"><div><h1 id="endtxt"></h1><button id="endbtn" class="big">Volver al menú</button></div></div>
+  <div id="rotate">📱↻ Girá el celu en horizontal para jugar mejor</div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
